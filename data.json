@@ -142,6 +142,45 @@
               "text": ""
             }
           ]
+        },
+        {
+          "name": "Alpha 0.3",
+          "notes": "In this version we were still going with the arena fighter so we added in some stages\n(Who knows maybe we will see these places again someday)",
+          "url": "",
+          "media": [
+            {
+              "src": "A2.png",
+              "text": "This was the second stage added it had destructible pillars and was a small closed off stage"
+            },
+            {
+              "src": "A3.png",
+              "text": " We called this Level A3 , The first true level this game ever had . Does not feature any destructible objects , just some water that was able to be interacted with "
+            },
+            {
+              "src": "ABST.png",
+              "text": "Now this one took the breath out of my old PC, wayy too much foliage"
+            },
+            {
+              "src": "DarkBlue.png",
+              "text": "Ehh \"gotta have a night stage \" we thought ."
+            },
+            {
+              "src": "FFORE.png",
+              "text": "Second largest map to A3 Called the Forbidden Forest"
+            },
+            {
+              "src": "FROZ.png",
+              "text": "Ice Arena , sucks, slippery, freakin ice levels....."
+            },
+            {
+              "src": "MONOR.png",
+              "text": "This map was actually somewhat inspired by sonic battle the \"Library \" Stage "
+            },
+            {
+              "src": "Plaza.png",
+              "text": "Designed by NeoShadow this place gets its name as \"Pumpkin Plaza\""
+            }
+          ]
         }
       ]
     }
