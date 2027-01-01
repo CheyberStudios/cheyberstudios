@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>CheyberStudios</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Exo+2:wght@400;600&display=swap">
@@ -36,6 +36,9 @@ label{display:block;margin:10px 0 4px;font-weight:600}
 input,textarea{width:100%;background:#000;color:#fff;border:1px solid var(--b);border-radius:8px;padding:10px;font:inherit}
 input[type=color]{width:90px;height:44px;padding:4px}
 textarea{min-height:110px;resize:vertical}
+.tabs{display:flex;flex-wrap:wrap;margin-bottom:12px}
+video,iframe,.shot{display:block;width:100%;border:0;border-radius:8px}
+iframe{aspect-ratio:16/9}
 header,main>p,main>h2{text-shadow:0 0 6px #000,0 0 12px #000}
 #status{position:sticky;bottom:10px;font-weight:600;color:var(--g);background:#000;border-radius:8px;padding:0 10px}
 </style>
@@ -56,9 +59,11 @@ function el(tag,props,...kids){
   for(const[k,v] of Object.entries(props||{})) k.startsWith('on')?e[k]=v:e.setAttribute(k,v);
   e.append(...kids.filter(k=>k!=null&&k!==false)); return e;
 }
-const safeUrl=u=>/^https:\/\//i.test(u||'')||/^images\/[\w.-]+$/.test(u||'');
+const isFile=u=>/^(images\/)?[^\/\\:?#]+\.(png|jpe?g|gif|webp|mp4|webm)$/i.test(u||'');
+const safeUrl=u=>/^https:\/\//i.test(u||'')||isFile(u);
+const src=u=>isFile(u)?u.split('/').map(encodeURIComponent).join('/'):u;
 const panel=(...k)=>el('div',{class:'panel'},...k);
-const cover=g=>safeUrl(g.image)?el('img',{class:'cover',src:g.image,alt:g.title+' cover'}):null;
+const cover=g=>safeUrl(g.image)?el('img',{class:'cover',src:src(g.image),alt:g.title+' cover'}):null;
 
 /* ---------- background rings ---------- */
 function paint(){
@@ -103,14 +108,32 @@ function home(){
       el('a',{class:'btn',href:'#game-'+g.id},'Download and docs'))))
     :panel(el('p',{},'First game coming soon.')));
 }
-function gamePage(g){
+function mediaItem(m){
+  const url=(m.src||'').trim(); if(!safeUrl(url)) return null;
+  const yt=url.match(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  const view=yt?el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+yt[1],title:m.text||'Video',allowfullscreen:'',referrerpolicy:'strict-origin-when-cross-origin'})
+    :/\.(mp4|webm)(\?.*)?$/i.test(url)?el('video',{src:src(url),controls:'',preload:'metadata',playsinline:''})
+    :el('img',{class:'shot',src:src(url),alt:m.text||'Screenshot',loading:'lazy'});
+  return panel(view,m.text?el('div',{class:'pre'},m.text):null);
+}
+function gamePage(g,tab){
   const doc=(title,text)=>panel(el('h3',{},title),el('div',{class:text?'pre':'muted'},text||'Coming soon.'));
-  const links=g.downloads.filter(d=>/^https:\/\//i.test(d.url));
+  const link=(id,text)=>el('a',{class:id===tab?'btn':'btn alt',href:'#game-'+g.id+(id?'.'+id:'')},text);
+  let body;
+  if(tab==='downloads'){
+    const links=g.downloads.filter(d=>/^https:\/\//i.test(d.url));
+    body=[panel(...(links.length?links.map(d=>el('a',{class:'btn',href:d.url,rel:'noopener noreferrer'},d.label||'Download')):[el('div',{class:'muted'},'Download coming soon.')]))];
+  }else if(tab==='manual'){
+    body=[doc('Controls',g.controls),doc('How to play',g.howto)];
+  }else{
+    const items=(g.media||[]).map(mediaItem).filter(Boolean);
+    body=[items.length?el('div',{class:'grid'},...items):panel(el('div',{class:'muted'},'Photos and videos coming soon.'))];
+  }
   app.replaceChildren(
     el('p',{},el('a',{href:'#'},'← All games')),
-    panel(cover(g), el('h2',{},g.title), g.version?el('div',{class:'muted'},'Version '+g.version):null, el('p',{class:'pre'},g.description),
-      ...(links.length?links.map(d=>el('a',{class:'btn',href:d.url,rel:'noopener noreferrer'},d.label||'Download')):[el('div',{class:'muted'},'Download coming soon.')])),
-    el('h2',{},'Documentation'), doc('Controls',g.controls), doc('How to play',g.howto));
+    panel(cover(g), el('h2',{},g.title), g.version?el('div',{class:'muted'},'Version '+g.version):null, el('p',{class:'pre'},g.description)),
+    el('nav',{class:'tabs'},link('','About'),link('downloads','Downloads'),link('manual','Manual / How to play')),
+    ...body);
 }
 
 /* ---------- owner: your GitHub token is the only key ---------- */
@@ -168,23 +191,25 @@ function editor(){
   const button=(text,fn,alt=true)=>el('button',{class:alt?'btn alt':'btn',type:'button',onclick:fn},text);
 
   const games=data.games.map((g,i)=>{
-    const file=el('input',{type:'file',accept:'image/png,image/jpeg,image/gif,image/webp',onchange:async e=>{
-      const f=e.target.files[0]; if(!f)return;
-      if(f.size>900000){status.textContent='Pick a picture under 900 KB.';return}
-      status.textContent='Uploading picture…';
-      try{
-        const ext={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp'}[f.type];
-        if(!ext) throw new Error('Use a PNG, JPG, GIF or WebP.');
-        const path=`images/${g.id}-${Date.now()}.${ext}`;
-        await gh('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Add picture',content:b64(new Uint8Array(await f.arrayBuffer()))})});
-        g.image=path;dirty=true;status.textContent='Picture uploaded. Press Save changes. It appears in a minute or two.';
-      }catch(err){status.textContent='Upload failed: '+err.message}
-    }});
+    g.media=g.media||[];
+    const pick=(accept,done,multiple)=>{const f=el('input',{type:'file',accept,onchange:e=>{
+      const files=[...e.target.files];
+      if(files.some(f=>f.size>25*1048576)){status.textContent='GitHub only takes files up to 25 MB this way. Put longer videos on YouTube and paste the link.';return}
+      if(files.some(f=>!isFile(f.name))){status.textContent='Use PNG, JPG, GIF, WebP, MP4 or WebM, with no # or ? in the name.';return}
+      dirty=true;openIds.add(g.id);done(files.map(f=>f.name));editor()}});
+      if(multiple)f.multiple=true;return f};
+    const media=g.media.map((m,k)=>el('div',{class:'panel'},
+      field('File name or link (YouTube works)',m,'src'),field('Description',m,'text','area'),
+      button('Remove this item',()=>{g.media.splice(k,1);dirty=true;editor()})));
     const dls=g.downloads.map((d,k)=>el('div',{},field('Button text (e.g. Download for Windows)',d,'label'),field('Download link (https://…)',d,'url','url'),
       button('Remove this download',()=>{g.downloads.splice(k,1);dirty=true;editor()})));
     const box=el('details',{class:'panel'},el('summary',{},g.title||'Untitled game'),
       field('Title',g,'title'),field('Short description',g,'description','area'),field('Version',g,'version'),
-      el('label',{},'Cover picture (under 900 KB)',file),
+      field('Cover picture (file name or link)',g,'image'),el('label',{},'Choose cover picture',pick('image/*',n=>g.image=n[0])),
+      el('h3',{},'Photos and videos'),...media,
+      el('label',{},'Add photos or videos from your PC',pick('image/*,video/mp4,video/webm',n=>n.forEach(x=>g.media.push({src:x,text:''})),true)),
+      el('p',{},button('+ Add a YouTube or web link',()=>{g.media.push({src:'',text:''});dirty=true;editor()})),
+      el('h3',{},'Manual'),
       field('Controls',g,'controls','area'),field('How to play',g,'howto','area'),
       el('h3',{},'Downloads'),...dls,
       el('p',{},button('+ Add download',()=>{g.downloads.push({label:'Download',url:''});g.open=true;dirty=true;editor()})),
@@ -195,35 +220,21 @@ function editor(){
     return box;
   });
 
-  const save=button('Save changes',async()=>{
-    const bad=data.games.some(g=>g.downloads.some(d=>d.url&&!/^https:\/\//i.test(d.url.trim())));
-    if(bad){status.textContent='Every download link must start with https://';return}
+  const save=button('Save changes (downloads data.json)',()=>{
+    if(data.games.some(g=>g.downloads.some(d=>d.url&&!/^https:\/\//i.test(d.url.trim())))){status.textContent='Every download link must start with https://';return}
     data.games.forEach(g=>{delete g.open;g.downloads.forEach(d=>d.url=d.url.trim())});
-    save.disabled=true;status.textContent='Saving…';
-    try{
-      const out=await gh('/contents/data.json',{method:'PUT',body:JSON.stringify({message:'Update site',sha,
-        content:b64(new TextEncoder().encode(JSON.stringify(data,null,2)))})});
-      sha=out.content.sha;dirty=false;shell();paint();
-      status.textContent='Saved. Visitors see it in a minute or two.';
-    }catch(err){status.textContent=err.status===409?'The site changed elsewhere. Log out, log in and try again.':'Save failed: '+err.message}
-    save.disabled=false;
-  },false);
-
-  // Saves without any GitHub write permission: upload the downloaded file to the repository by hand.
-  const grab=button('Download data.json',()=>{
     const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),download:'data.json'});
-    document.body.append(a);a.click();a.remove();
-    status.textContent='Downloaded. Now upload it to your repository.';
-  });
+    document.body.append(a);a.click();a.remove();dirty=false;
+    status.textContent='Downloaded. Now upload data.json, plus any new photos or videos, on the upload page.';
+  },false);
   const upload=el('a',{class:'btn alt',href:`https://github.com/${auth.repo}/upload/main`,target:'_blank',rel:'noopener noreferrer'},'Open upload page');
   app.replaceChildren(
     panel(el('h2',{},'Site settings'),field('Studio name',data,'name'),field('Tagline',data,'tagline'),field('About text',data,'about','area'),
       field('Neon colour 1',data,'green','color'),field('Neon colour 2',data,'blue','color')),
     el('h2',{},'Games'),...games,
     el('p',{},button('+ Add game',()=>{const id='game-'+Date.now().toString(36);openIds.add(id);
-      data.games.push({id,title:'New game',description:'',version:'',image:'',downloads:[],controls:'',howto:''});dirty=true;editor()})),
-    el('p',{},save,button('Log out',logout)),
-    el('p',{},'If Save fails: ',grab,upload),status);
+      data.games.push({id,title:'New game',description:'',version:'',image:'',downloads:[],media:[],controls:'',howto:''});dirty=true;editor()})),
+    el('p',{},save,upload,button('Log out',logout)),status);
 }
 const openIds=new Set();
 addEventListener('beforeunload',e=>{if(dirty&&auth)e.preventDefault()});
@@ -232,8 +243,9 @@ function route(){
   const h=location.hash.slice(1);
   if(h==='login'||h==='admin'){$('#nav').hidden=true;return auth?editor():loginForm()}
   $('#nav').hidden=false;$('#nav').textContent=auth?'Edit site':'Log in';
-  const g=data.games.find(g=>'game-'+g.id===h);
-  g?gamePage(g):home(); scrollTo(0,0);
+  const[name,tab='']=h.split('.');
+  const g=data.games.find(g=>'game-'+g.id===name);
+  g?gamePage(g,tab):home(); if(!tab) scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 
