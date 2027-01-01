@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>CheyberStudios</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Exo+2:wght@400;600&display=swap">
@@ -216,12 +216,13 @@ function editor(){
 
   const games=data.games.map((g,i)=>{
     g.media=g.media||[];
-    const pick=(accept,done,multiple)=>{const f=el('input',{type:'file',accept,onchange:e=>{
+    const pick=(accept,done,multiple)=>{const note=el('div',{role:'alert'});const f=el('input',{type:'file',accept,onchange:e=>{
       const files=[...e.target.files];
-      if(files.some(f=>f.size>25*1048576)){status.textContent='GitHub only takes files up to 25 MB this way. Put longer videos on YouTube and paste the link.';return}
-      if(files.some(f=>!isFile(f.name))){status.textContent='Use PNG, JPG, GIF, WebP, MP4 or WebM, with no # or ? in the name.';return}
-      dirty=true;openIds.add(g.id);done(files.map(f=>f.name));editor()}});
-      if(multiple)f.multiple=true;return f};
+      if(!files.length)return;
+      if(files.some(f=>f.size>25*1048576)){note.textContent='GitHub only takes files up to 25 MB this way. Put longer videos on YouTube and paste the link.';return}
+      if(files.some(f=>!isFile(f.name))){note.textContent='That file will not work. Use a name ending in .png, .jpg, .gif, .webp, .mp4 or .webm, with no # or ? in it.';return}
+      dirty=true;openIds.add(g.id);files.forEach(f=>previews[f.name]=URL.createObjectURL(f));done(files.map(f=>f.name));editor()}});
+      if(multiple)f.multiple=true;return el('div',{},f,note)};
     const mediaEditor=owner=>{
       owner.media=owner.media||[];
       return el('div',{},
@@ -241,6 +242,8 @@ function editor(){
     const box=el('details',{class:'panel'},el('summary',{},g.title||'Untitled game'),
       field('Title',g,'title'),field('Short description',g,'description','area'),field('Version',g,'version'),
       field('Cover picture (file name or link)',g,'image'),el('label',{},'Choose cover picture',pick('image/*',n=>g.image=n[0])),
+      safeUrl(g.image)?el('div',{},el('img',{class:'shot',style:'max-width:320px',src:previews[g.image]||src(g.image),alt:'Cover preview'}),
+        previews[g.image]?el('p',{},'Picked "'+g.image+'". Press Save changes, then upload this picture together with data.json.'):null):null,
       el('h3',{},'Photos and videos'),mediaEditor(g),
       el('h3',{},'Project history'),...past,
       el('p',{},button('+ Add an earlier version',()=>{g.history.push({name:'',notes:'',url:'',media:[]});dirty=true;editor()})),
@@ -271,7 +274,7 @@ function editor(){
       data.games.push({id,title:'New game',description:'',version:'',image:'',downloads:[],media:[],history:[],controls:'',howto:''});dirty=true;editor()})),
     el('p',{},save,upload,button('Log out',logout)),status);
 }
-const openIds=new Set();
+const openIds=new Set(), previews={};
 addEventListener('beforeunload',e=>{if(dirty&&auth)e.preventDefault()});
 
 function route(){
