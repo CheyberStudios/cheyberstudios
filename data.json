@@ -1,0 +1,19 @@
+{
+  "name": "CheyberStudios",
+  "tagline": "Games made by CheyberStudios. Download and play.",
+  "about": "",
+  "green": "#39ff14",
+  "blue": "#1f6bff",
+  "games": [
+    {
+      "id": "example-game",
+      "title": "Example Game (sample)",
+      "description": "A placeholder to show how a game page looks. Edit or delete it from the owner panel.",
+      "version": "0.1",
+      "image": "",
+      "downloads": [],
+      "controls": "",
+      "howto": ""
+    }
+  ]
+}
