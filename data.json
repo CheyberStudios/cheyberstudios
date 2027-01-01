@@ -10,10 +10,32 @@
       "title": "Project: Theta Wolf",
       "description": "A new  ACTION RPG adventure in a mysterious world . Find out more soon!",
       "version": "0.1alpha",
-      "image": "",
+      "image": "title.png",
       "downloads": [],
       "controls": "(WIP)",
-      "howto": "(WIP)"
+      "howto": "(WIP)",
+      "media": [
+        {
+          "src": "dddqw.png",
+          "text": ""
+        },
+        {
+          "src": "dddqw.png",
+          "text": "Showing off some of the characters "
+        },
+        {
+          "src": "TUT12 - Copy.png",
+          "text": "A special ability from the original prototype"
+        },
+        {
+          "src": "24-Sep-26-09-09-33-04.png",
+          "text": "Vasha one the main characters !"
+        },
+        {
+          "src": "bkg.png",
+          "text": "And now the adventure will soon begin!"
+        }
+      ]
     }
   ]
 }
