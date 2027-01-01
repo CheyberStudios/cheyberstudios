@@ -24,16 +24,97 @@
           "text": "Showing off some of the characters "
         },
         {
-          "src": "TUT12 - Copy.png",
-          "text": "A special ability from the original prototype"
-        },
-        {
           "src": "24-Sep-26-09-09-33-04.png",
           "text": "Vasha one the main characters !"
         },
         {
           "src": "bkg.png",
           "text": "And now the adventure will soon begin!"
+        }
+      ],
+      "history": [
+        {
+          "name": "Alpha 0.1",
+          "notes": "This originally started as a fighting game with some RPG aspects like leveling up and gaining extra stats as you battled, battle took place in a 4 character free-for-all style batlles. This was changed to be a more story driven game and less of an arena fighter here  you can view some screenshots of the build",
+          "url": "",
+          "media": [
+            {
+              "src": "TUT1 - Copy.png",
+              "text": ""
+            },
+            {
+              "src": "TUT1.png",
+              "text": ""
+            },
+            {
+              "src": "TUT2 - Copy.png",
+              "text": ""
+            },
+            {
+              "src": "TUT2.png",
+              "text": ""
+            },
+            {
+              "src": "TUT3 - Copy.png",
+              "text": ""
+            },
+            {
+              "src": "TUT3.png",
+              "text": ""
+            },
+            {
+              "src": "TUT4 - Copy.png",
+              "text": ""
+            },
+            {
+              "src": "TUT4.png",
+              "text": ""
+            },
+            {
+              "src": "TUT5 - Copy.png",
+              "text": ""
+            },
+            {
+              "src": "TUT5.png",
+              "text": ""
+            },
+            {
+              "src": "TUT6 - Copy.png",
+              "text": ""
+            },
+            {
+              "src": "TUT6.png",
+              "text": ""
+            },
+            {
+              "src": "TUT7.png",
+              "text": ""
+            },
+            {
+              "src": "TUT8.png",
+              "text": ""
+            },
+            {
+              "src": "TUT9.png",
+              "text": ""
+            },
+            {
+              "src": "TUT10.png",
+              "text": ""
+            },
+            {
+              "src": "TUT11.png",
+              "text": ""
+            },
+            {
+              "src": "TUT12 - Copy.png",
+              "text": ""
+            },
+            {
+              "src": "TUT12.png",
+              "text": ""
+            }
+          ]
         }
       ]
     }
