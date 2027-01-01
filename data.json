@@ -8,8 +8,8 @@
     {
       "id": "example-game",
       "title": "Project: Theta Wolf",
-      "description": "A new  ACTION RPG adventure in a mysterious world . Find out more soon!",
-      "version": "0.1alpha",
+      "description": "A new  ACTION RPG adventure in a mysterious world . Featuring online and offline Co-op!",
+      "version": "0.4alpha",
       "image": "title.png",
       "downloads": [],
       "controls": "(WIP)",
@@ -112,6 +112,33 @@
             },
             {
               "src": "TUT12.png",
+              "text": ""
+            }
+          ]
+        },
+        {
+          "name": "Alpha 0.2 ",
+          "notes": "Alot like 0.1a This version really only added unlockable characters and had an environment added in but the concept was quickly moved on from",
+          "url": "",
+          "media": [
+            {
+              "src": "1.png",
+              "text": ""
+            },
+            {
+              "src": "2.png",
+              "text": ""
+            },
+            {
+              "src": "3.png",
+              "text": ""
+            },
+            {
+              "src": "12.png",
+              "text": ""
+            },
+            {
+              "src": "43.png",
               "text": ""
             }
           ]
